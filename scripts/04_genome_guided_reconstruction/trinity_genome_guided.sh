@@ -1,37 +1,40 @@
 #!/usr/bin/env bash
 
-set -euo pipefail
-
-# Genome-guided transcriptome reconstruction with Trinity v2.15.2.
-#
-# This script preserves the parameters used in the original analysis.
+# Genome-guided transcriptome reconstruction using Trinity v2.15.2.
 #
 # Usage:
-#   bash trinity_genome_guided.sh \
-#       <trinity_singularity_image> \
-#       <working_directory> \
-#       <sorted_bam> \
-#       <output_directory>
-#
-# Example:
-#   bash trinity_genome_guided.sh \
-#       /path/to/trinityrnaseq.v2.15.2.simg \
-#       /path/to/analysis \
-#       /path/to/sorted.bam \
-#       /path/to/trinity_output
+# bash trinity_genome_guided.sh <genotype> [bam_directory]
 
-TRINITY_IMAGE="$1"
-WORKDIR="$2"
-SORTED_BAM="$3"
-OUTPUT_DIR="$4"
+set -eo pipefail
 
-singularity exec \
-    --bind "${WORKDIR}:${WORKDIR}" \
-    "$TRINITY_IMAGE" \
-    Trinity \
-    --genome_guided_bam "$SORTED_BAM" \
-    --max_memory 40G \
-    --CPU 5 \
-    --no_normalize_reads \
-    --output "$OUTPUT_DIR" \
-    --genome_guided_max_intron 15000
+G="${1:?Genotype required (Asc|FA|Gra)}"
+
+PROJECT="/path/to/project"
+
+BAMD="${2:-$PROJECT/bam_tifrunner_N1}"
+BAM="$BAMD/merged_${G}.bam"
+
+OUTD="$PROJECT/trinity_gg_$(basename "$BAMD")/trinity_${G}"
+
+TRINITY_IMAGE="$PROJECT/trinity_2.15.2.sif"
+
+mkdir -p "$OUTD"
+
+[ -s "$BAM" ] || {
+  echo "[ERROR] Missing BAM file: $BAM"
+  exit 1
+}
+
+NT=${SLURM_CPUS_PER_TASK:-32}
+
+APPTAINERENV_LC_ALL=C apptainer exec \
+  -B "$PROJECT" "$TRINITY_IMAGE" Trinity \
+  --genome_guided_bam "$BAM" \
+  --genome_guided_max_intron 15000 \
+  --no_normalize_reads \
+  --SS_lib_type RF \
+  --max_memory 150G \
+  --CPU "$NT" \
+  --output "$OUTD"
+
+echo "TRINITY_GG_OK ${G} $(date -Is)"
