@@ -1,15 +1,22 @@
 #!/usr/bin/env bash
 
-# Build a Subread index from the Thecaphora frezzii reference genome.
-#
-# Usage:
-# bash subread_buildindex.sh \
-#     <T_frezzii_genome.fna> \
-#     <index_prefix>
+# Build the Subread index from the chromosome-level
+# genome assembly of Thecaphora frezzii.
+# Subread v2.0.6
+# Activate the appropriate software environment before running.
 
-REFERENCE_GENOME="$1"
-INDEX_PREFIX="$2"
+set -eo pipefail
+
+PROJECT="/path/to/project"
+
+GEN="/path/to/genomes/tfrezzii/GCA_054907475.1_ASM5490747v1_genomic.fna"
+
+IDX="$PROJECT/subread_idx_tfrezzii_new/tfrezzii_new"
+
+mkdir -p "$(dirname "$IDX")"
 
 subread-buildindex \
-    -o "$INDEX_PREFIX" \
-    "$REFERENCE_GENOME"
+  -o "$IDX" \
+  "$GEN"
+
+echo "SUBREAD_INDEX_OK $(date -Is)"
