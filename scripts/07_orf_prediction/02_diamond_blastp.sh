@@ -1,24 +1,18 @@
 #!/usr/bin/env bash
 
-# Search TransDecoder-predicted peptides against the NCBI nr protein database
-# using DIAMOND BLASTp v2.1.10.
-#
-# Usage:
-# ./02_diamond_blastp.sh longest_orfs.pep nr.dmnd blastp.outfmt6
+# Construction of the DIAMOND database from NCBI nr.
+# DIAMOND v2.1.10.
 
-if [ "$#" -ne 3 ]; then
-    echo "Usage: $0 <longest_orfs.pep> <nr.dmnd> <output.outfmt6>"
-    exit 1
-fi
+set -euo pipefail
 
-QUERY="$1"
-DATABASE="$2"
-OUTPUT="$3"
+DB_DIR="/path/to/databases/nr"
+THREADS=64
 
-diamond blastp \
-    --query "$QUERY" \
-    --db "$DATABASE" \
-    --max-target-seqs 1 \
-    --outfmt 6 \
-    --threads 10 \
-    --out "$OUTPUT"
+cd "$DB_DIR"
+
+diamond makedb \
+    --in nr.gz \
+    -d nr \
+    --threads "$THREADS"
+
+diamond dbinfo -d nr
