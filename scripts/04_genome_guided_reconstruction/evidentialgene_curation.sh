@@ -1,17 +1,13 @@
 #!/usr/bin/env bash
 
-set -euo pipefail
-
-# EvidentialGene curation for the genome-guided reconstruction strategy.
+# Curate genome-guided transcriptome assemblies using
+# the same EvidentialGene workflow applied to RC assemblies.
 #
-# This script preserves the parameters used in the original analysis.
+# Usage:
+# bash evidentialgene_curation.sh <label> <input_fasta>
 
-INPUT_FASTA="$1"
-BLASTP_TABLE="$2"
+set -eo pipefail
 
-tr2aacds.pl \
-    -cdnaseq="$INPUT_FASTA" \
-    -species=fabales \
-    -ablastab="$BLASTP_TABLE" \
-    -NCPU=12 \
-    -MAXMEM=20000
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+bash "$SCRIPT_DIR/../03_de_novo_reconstruction/evidentialgene_curation.sh" "$@"
