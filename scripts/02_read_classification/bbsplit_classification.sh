@@ -1,63 +1,69 @@
+
 #!/usr/bin/env bash
 
-# Classifies paired-end RNA-seq reads using BBSplit against host and pathogen reference genomes.
-# The BBSplit reference database is described in:
-# ../../resources/README.md
+# Classify paired-end RNA-seq reads using BBSplit.
+# BBTools v39.01
+# Activate the appropriate software environment before running.
 #
 # Usage:
-#   cat sample_list.txt | xargs -n 1 bash bbsplit_classification.sh
+# bash bbsplit_classification.sh sample_list.txt
+#
+# The sample list contains R1 FASTQ filenames, one per line.
 
-# Activate the appropriate conda environment if needed
-# conda activate bioinfo
+set -eo pipefail
 
-# Directory containing the BBSplit reference database
-REF="/path/to/bbsplit_reference_database"
+LIST="${1:?Sample list required}"
 
-# Directory containing repaired paired-end FASTQ files
-DIR="/path/to/repaired_fastq_files"
+PROJECT="/path/to/project"
 
-# Output directory
-OUTDIR="./bbsplit_output"
+REF="$PROJECT/bbsplit_ref_tfrezzii_new"
+DIR="$PROJECT/fastq_preproc"
+OUTDIR="$PROJECT/bbsplit_out_new"
+STAT="$PROJECT/bbsplit_stats_new"
 
-# Statistics directory
-STAT="./stats"
+mkdir -p "$OUTDIR" "$STAT"
 
-mkdir -p "$OUTDIR"
-mkdir -p "$STAT"
+while read -r R1; do
+  [ -z "$R1" ] && continue
 
-R1=$1
-R2=${R1/1.fastq.gz/2.fastq.gz}
+  R2="${R1/_1.fastq.gz/_2.fastq.gz}"
+  name="${R1/_1.fastq.gz/}"
+  name="${name/repair_clean_clumpify_/}"
 
-name=${R1/_1.fastq.gz/}
-name=${name/repair_clean_clumpify_/}
+  (
+    exec 9>"$OUTDIR/.lock_$name"
 
-echo
-echo "############################################"
-echo "Processing sample: $name"
-echo "Reference database: $REF"
-echo "R1: $DIR/$R1"
-echo "R2: $DIR/$R2"
-echo "Output directory: $OUTDIR"
-echo "############################################"
-echo
+    flock -n 9 || {
+      echo "[skip] $name is being processed by another job"
+      exit 0
+    }
 
-if [ -f "$OUTDIR/$name.ok" ]; then
-    echo "Sample $name already processed. Skipping."
-else
+    [ -f "$OUTDIR/$name.ok" ] && {
+      echo "[skip] $name already processed"
+      exit 0
+    }
+
+    if [ ! -s "$DIR/$R1" ] || [ ! -s "$DIR/$R2" ]; then
+      echo "[ERROR] Missing FASTQ files for $name"
+      exit 1
+    fi
+
+    echo "[$(date -Is)] Processing $name"
+
     bbsplit.sh \
-        -Xmx48g \
-        pigz=t \
-        threads=6 \
-        path="$REF" \
-        build=1 \
-        in="$DIR/$R1" \
-        in2="$DIR/$R2" \
-        basename="$OUTDIR/o.${name}_%_#.fq" \
-        outu1="$OUTDIR/unmapped_${name}_1.fq" \
-        outu2="$OUTDIR/unmapped_${name}_2.fq" \
-        bstats="$STAT/${name}.bstats.txt"
+      -Xmx170g threads=64 pigz=t \
+      path="$REF" build=1 \
+      in="$DIR/$R1" in2="$DIR/$R2" \
+      basename="$OUTDIR/o.${name}_%_#.fq.gz" \
+      outu1="$OUTDIR/unmapped_${name}_1.fq.gz" \
+      outu2="$OUTDIR/unmapped_${name}_2.fq.gz" \
+      refstats="$STAT/${name}.refstats.txt" \
+      scafstats="$STAT/${name}.scafstats.txt"
 
     touch "$OUTDIR/$name.ok"
-fi
+    echo "[$(date -Is)] Completed $name"
+  )
 
-pigz -6 "$OUTDIR"/*.fq
+done < "$LIST"
+
+echo "CLASSIFICATION_OK $(date -Is)"
