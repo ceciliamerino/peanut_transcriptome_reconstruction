@@ -1,79 +1,97 @@
 #!/usr/bin/env python3
 
-# Summary of predicted protein sequences and protein lengths.
+"""
+Calculate protein-length summary statistics from a FASTA file containing
+unique predicted protein sequences.
 
+Statistics reported:
+- N: number of unique protein sequences
+- median protein length
+- 99th percentile (P99)
+- maximum protein length
+
+Usage:
+python 02_protein_length_summary.py \
+    unique_proteins.pep \
+    Gra \
+    BBSplit \
+    protein_length_summary.tsv
+"""
+
+import argparse
 from pathlib import Path
-import csv
+
 import numpy as np
-
-PROJECT = Path("/path/to/project")
-TRANSCRIPTS = PROJECT / "filtrado_fungico_transcriptomas_nuevos"
-PROTEINS = PROJECT / "transdecoder"
-OUT = PROJECT / "protein_analysis"
+import pandas as pd
+from Bio import SeqIO
 
 
-def count_fasta(path):
-    with open(path) as handle:
-        return sum(line.startswith(">") for line in handle)
+parser = argparse.ArgumentParser(
+    description="Calculate protein-length statistics from unique predicted proteins."
+)
+
+parser.add_argument(
+    "fasta",
+    help="FASTA file containing unique predicted protein sequences."
+)
+
+parser.add_argument(
+    "cultivar",
+    help="Cultivar identifier, e.g. Gra, FA, or Asc."
+)
+
+parser.add_argument(
+    "method",
+    help="Transcriptome reconstruction method, e.g. BBSplit or Genome-guided."
+)
+
+parser.add_argument(
+    "output",
+    help="Output TSV file."
+)
+
+args = parser.parse_args()
 
 
-def protein_lengths(path):
-    lengths = []
-    sequence = []
+# Read protein sequences and calculate lengths in amino acids
+lengths = np.array(
+    [len(record.seq) for record in SeqIO.parse(args.fasta, "fasta")],
+    dtype=int
+)
 
-    def add_length():
-        seq = "".join(sequence)
-        if seq.endswith("*"):
-            seq = seq[:-1]
-        lengths.append(len(seq))
+# Summary statistics
+N = lengths.size
+median_length = float(np.median(lengths))
+p99 = float(np.percentile(lengths, 99))
+max_length = int(lengths.max())
 
-    with open(path) as handle:
-        for line in handle:
-            line = line.strip()
-            if line.startswith(">"):
-                if sequence:
-                    add_length()
-                sequence = []
-            else:
-                sequence.append(line)
+print(f"N={N:,}")
+print(
+    f"median={median_length:.1f} aa | "
+    f"P99={p99:.1f} aa | "
+    f"max={max_length} aa"
+)
 
-        if sequence:
-            add_length()
+# Prepare output row
+row = pd.DataFrame([{
+    "Cultivar": args.cultivar,
+    "Assembly_method": args.method,
+    "N": N,
+    "Median_aa": round(median_length, 1),
+    "P99_aa": round(p99, 1),
+    "Max_aa": max_length
+}])
 
-    return lengths
+output_file = Path(args.output)
+output_file.parent.mkdir(parents=True, exist_ok=True)
 
+# Preserve the original workflow: append one cultivar/method per run
+write_header = not output_file.exists()
 
-with open(OUT / "protein_length_summary.tsv", "w") as handle:
-    writer = csv.writer(handle, delimiter="\t")
-
-    writer.writerow([
-        "Dataset", "Transcripts", "Predicted_proteins",
-        "Unique_proteins", "Median_aa", "P99_aa", "Maximum_aa",
-        "Predicted_to_transcripts_ratio",
-        "Unique_to_transcripts_ratio",
-        "Removed_duplicates_percent"
-    ])
-
-    for E in ("GG", "RC"):
-        for G in ("Asc", "FA", "Gra"):
-
-            N = f"{E}_{G}"
-
-            nt = count_fasta(TRANSCRIPTS / f"{N}_final.mrna")
-            npred = count_fasta(
-                PROTEINS / N / f"{N}_final.mrna.transdecoder.pep"
-            )
-
-            lengths = protein_lengths(OUT / f"{N}.unique.pep")
-            nu = len(lengths)
-
-            writer.writerow([
-                N, nt, npred, nu,
-                np.median(lengths),
-                np.percentile(lengths, 99),
-                max(lengths),
-                npred / nt,
-                nu / nt,
-                100 * (npred - nu) / npred
-            ])
-
+row.to_csv(
+    output_file,
+    sep="\t",
+    index=False,
+    mode="a",
+    header=write_header
+)

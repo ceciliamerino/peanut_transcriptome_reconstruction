@@ -1,25 +1,16 @@
 #!/usr/bin/env bash
 
-# Deduplication of predicted protein sequences using SeqKit v2.10.1.
+# Remove duplicate predicted protein sequences using SeqKit v2.10.1.
+#
+# Usage:
+# ./01_seqkit_deduplicate.sh predicted_proteins.pep unique_proteins.pep
 
-set -euo pipefail
+if [ "$#" -ne 2 ]; then
+    echo "Usage: $0 <predicted_proteins.pep> <unique_proteins.pep>"
+    exit 1
+fi
 
-PROJECT="/path/to/project"
+INPUT="$1"
+OUTPUT="$2"
 
-IN="$PROJECT/transdecoder"
-OUT="$PROJECT/protein_analysis"
-
-mkdir -p "$OUT"
-
-for E in GG RC; do
-    for G in Asc FA Gra; do
-
-        N="${E}_${G}"
-
-        seqkit rmdup -s \
-            "$IN/$N/${N}_final.mrna.transdecoder.pep" \
-            -o "$OUT/${N}.unique.pep"
-
-    done
-done
-
+seqkit rmdup -s "$INPUT" -o "$OUTPUT"
