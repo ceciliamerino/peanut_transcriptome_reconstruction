@@ -1,4 +1,3 @@
-
 #!/usr/bin/env bash
 
 # Classify paired-end RNA-seq reads using BBSplit.
