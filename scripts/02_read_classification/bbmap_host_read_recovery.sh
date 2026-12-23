@@ -1,92 +1,89 @@
+
 #!/usr/bin/env bash
 
-set -euo pipefail
-
-# Recover additional Arachis hypogaea reads by remapping reads
-# assigned to the fungal/unassigned fraction against four peanut
-# reference genome assemblies.
+# Recover additional host-derived reads using BBMap.
+# BBTools v39.01
+# Activate the appropriate software environment before running.
 #
 # Usage:
-#   bash bbmap_host_read_recovery.sh \
-#       <cultivar> \
-#       <R1.fastq.gz> \
-#       <R2.fastq.gz> \
-#       <reference_genome_directory> \
-#       <output_directory>
+# bash bbmap_host_read_recovery.sh <genotype>
 #
-# Example:
-#   bash bbmap_host_read_recovery.sh \
-#       Asc \
-#       concat_ASM_UNM_Asc_1.fq.gz \
-#       concat_ASM_UNM_Asc_2.fq.gz \
-#       /path/to/Arachis_hypogaea_genomes \
-#       ./bbmap_recovery_Asc
+# Genotype: Asc, FA, or Gra
 
-CULTIVAR="$1"
-R1="$2"
-R2="$3"
-REF_DIR="$4"
-OUTDIR="$5"
+set -eo pipefail
 
-mkdir -p "$OUTDIR"
+G="${1:?Genotype required (Asc|FA|Gra)}"
 
-# Identify the four Arachis hypogaea reference genomes
-shopt -s nullglob
-REFERENCES=("$REF_DIR"/*genome_main.fna.gz)
+PROJECT="/path/to/project"
+REFDIR="/path/to/genomes/arachis"
 
-if [ "${#REFERENCES[@]}" -ne 4 ]; then
-    echo "Error: expected 4 Arachis hypogaea reference genomes in:"
-    echo "$REF_DIR"
-    echo "Found: ${#REFERENCES[@]}"
-    exit 1
-fi
+IN="$PROJECT/bbsplit_out_new"
+OUT="$PROJECT/bbmap_recovery_new/$G"
 
-echo "Cultivar: $CULTIVAR"
-echo "R1: $R1"
-echo "R2: $R2"
-echo "Reference directory: $REF_DIR"
-echo "Output directory: $OUTDIR"
-echo
+mkdir -p "$OUT"
+cd "$OUT"
 
-for REF in "${REFERENCES[@]}"
-do
-    REF_NAME=$(basename "$REF" .genome_main.fna.gz)
-    PREFIX="${OUTDIR}/${REF_NAME}_${CULTIVAR}"
+# Step 1. Combine fungal-bin and unassigned reads.
 
-    echo "========================================"
-    echo "Mapping against: $REF_NAME"
-    echo "========================================"
+for m in 1 2; do
+  if [ ! -s "entrada_${m}.fq.gz" ]; then
+    ls "$IN"/o.*_${G}_*_tfrezzii_${m}.fq.gz \
+       "$IN"/unmapped_*${G}*_${m}.fq.gz |
+       sort > "lista_${m}.txt"
 
-    bbmap.sh \
-        -Xmx50g \
-        in1="$R1" \
-        in2="$R2" \
-        ref="$REF" \
-        outm="${PREFIX}.mapped.sam" \
-        outu="${PREFIX}.unmapped.sam"
+    xargs cat < "lista_${m}.txt" > "entrada_${m}.fq.gz"
+  fi
+done
 
-    # Convert mapped reads back to paired FASTQ files
-    samtools fastq \
-        "${PREFIX}.mapped.sam" \
-        -1 "${PREFIX}_mapped_1.fq" \
-        -2 "${PREFIX}_mapped_2.fq" \
-        -0 /dev/null \
-        -s /dev/null \
-        -n
+echo "[input] $(du -b entrada_1.fq.gz | cut -f1) + $(du -b entrada_2.fq.gz | cut -f1) bytes"
 
-    gzip -f "${PREFIX}_mapped_1.fq"
-    gzip -f "${PREFIX}_mapped_2.fq"
+# Step 2. Map reads independently against each peanut reference.
+
+: > nombres_todos.txt
+
+for REF in "$REFDIR"/*.genome_main.fna.gz; do
+
+  N=$(basename "$REF" .genome_main.fna.gz |
+      sed 's/^arahy\.//; s/\..*//')
+
+  if [ ! -s "mapeadas_${N}_1.fq.gz" ]; then
+
+    bbmap.sh -Xmx170g threads=64 nodisk \
+      in1=entrada_1.fq.gz \
+      in2=entrada_2.fq.gz \
+      ref="$REF" \
+      outm1="mapeadas_${N}_1.fq.gz" \
+      outm2="mapeadas_${N}_2.fq.gz" \
+      statsfile="stats_${N}.txt" 2>&1 | tail -5
+
+  fi
+
+  zcat "mapeadas_${N}_1.fq.gz" |
+    awk 'NR%4==1' |
+    sed 's/^@//; s/[ \t].*//; s|/[12]$||' >> nombres_todos.txt
+
+  echo "[$N] $(zcat mapeadas_${N}_1.fq.gz | awk 'END{print NR/4}') mapped read pairs"
 
 done
 
-# Combine host reads recovered against the four peanut references
-cat "${OUTDIR}"/*_"${CULTIVAR}"_mapped_1.fq.gz \
-    > "${OUTDIR}/concat_${CULTIVAR}_recovered_1.fq.gz"
+# Step 3. Deduplicate read identifiers and recover unique read pairs.
 
-cat "${OUTDIR}"/*_"${CULTIVAR}"_mapped_2.fq.gz \
-    > "${OUTDIR}/concat_${CULTIVAR}_recovered_2.fq.gz"
+sort -u nombres_todos.txt > nombres_unicos.txt
 
-echo
-echo "Host-read recovery completed."
-echo "Recovered R1: ${OUTDIR}/concat_${CULTIVAR}_recovered_1.fq.gz"
-echo "Recovered R2: ${OUTDIR}/concat_${CULTIVAR}_recovered_2.fq.gz"
+echo "[dedup] $(wc -l < nombres_todos.txt) -> $(wc -l < nombres_unicos.txt) unique identifiers"
+
+filterbyname.sh -Xmx170g \
+  in=entrada_1.fq.gz \
+  in2=entrada_2.fq.gz \
+  names=nombres_unicos.txt \
+  include=t \
+  out="recuperadas_${G}_1.fq.gz" \
+  out2="recuperadas_${G}_2.fq.gz" 2>&1 | tail -4
+
+echo "[total] Input: $(zcat entrada_1.fq.gz | awk 'END{print NR/4}') pairs"
+
+echo "[total] Recovered: $(zcat recuperadas_${G}_1.fq.gz | awk 'END{print NR/4}') pairs"
+
+echo "RECOVERY_OK ${G} $(date -Is)"
+
+  
