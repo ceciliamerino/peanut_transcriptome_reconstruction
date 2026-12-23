@@ -1,78 +1,41 @@
 #!/usr/bin/env python3
 
-import argparse
+# Remove potentially fungal-derived transcripts from
+# EvidentialGene-curated transcriptome FASTA files.
+#
+# Usage:
+# python3 03_filter_fasta_by_ids.py input.fasta ids.txt output.fasta
 
+import sys
 
-def filter_fasta(fasta_file, query_file, output_file):
-    """
-    Filter a FASTA file by excluding sequences whose identifiers
-    are present in the query file.
-    """
+fasta, ids, output = sys.argv[1:4]
 
-    # Read sequence identifiers to exclude
-    with open(query_file, "r") as query:
-        exclude_names = {line.strip() for line in query}
+with open(ids) as f:
+    excluded = {line.strip() for line in f if line.strip()}
 
-    write_sequence = True
-    current_sequence = []
+n_in = 0
+n_out = 0
+write_sequence = False
 
-    with open(fasta_file, "r") as fasta_in, open(output_file, "w") as fasta_out:
+with open(fasta) as f, open(output, "w") as out:
 
-        for line in fasta_in:
+    for line in f:
 
-            if line.startswith(">"):
+        if line.startswith(">"):
 
-                # Write the previous sequence if it was retained
-                if current_sequence:
-                    if write_sequence:
-                        fasta_out.write("".join(current_sequence))
+            n_in += 1
 
-                    current_sequence = []
+            tid = line[1:].split()[0]
+            write_sequence = tid not in excluded
 
-                # Extract the sequence identifier from the FASTA header
-                header_name = line[1:].split()[0]
+            if write_sequence:
+                n_out += 1
 
-                # Exclude sequence if its identifier occurs in the query file
-                write_sequence = header_name not in exclude_names
+        if write_sequence:
+            out.write(line)
 
-            current_sequence.append(line)
-
-        # Write the final sequence if retained
-        if current_sequence and write_sequence:
-            fasta_out.write("".join(current_sequence))
-
-
-def main():
-    parser = argparse.ArgumentParser(
-        description="Filter FASTA sequences using a file containing identifiers to exclude."
-    )
-
-    parser.add_argument(
-        "-i", "--input",
-        required=True,
-        help="Input FASTA file"
-    )
-
-    parser.add_argument(
-        "-q", "--query",
-        required=True,
-        help="File containing sequence identifiers to exclude"
-    )
-
-    parser.add_argument(
-        "-o", "--output",
-        required=True,
-        help="Filtered output FASTA file"
-    )
-
-    args = parser.parse_args()
-
-    filter_fasta(
-        args.input,
-        args.query,
-        args.output
-    )
-
-
-if __name__ == "__main__":
-    main()
+print(
+    f"{output}\tinput={n_in}"
+    f"\tremoved={n_in - n_out}"
+    f"\tfinal={n_out}"
+)
