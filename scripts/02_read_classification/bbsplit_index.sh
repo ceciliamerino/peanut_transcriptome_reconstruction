@@ -11,7 +11,8 @@ REF_FUHUASHENG="/path/to/Fuhuasheng_reference.fna"
 REF_SHITOUQI="/path/to/Shitouqi_reference.fna"
 REF_TIFRUNNER="/path/to/Tifrunner_reference.fna"
 REF_BAILEY="/path/to/BaileyII_reference.fna"
-REF_TFREZZII="/path/to/Tfrezzii_reference.fna"
+# Chromosome-level Thecaphora frezzii genome (GCA_054907475.1)
+REF_TFREZZII="/path/to/GCA_054907475.1_genomic.fna"
 
 bbsplit.sh \
   build=1 \
