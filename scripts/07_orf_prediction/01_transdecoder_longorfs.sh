@@ -1,16 +1,28 @@
 #!/usr/bin/env bash
 
-# Identify candidate long ORFs using TransDecoder v5.7.1.
-#
-# Usage:
-# ./01_transdecoder_longorfs.sh final_transcriptome.fasta
+# Identification of candidate long ORFs using TransDecoder v5.7.1.
+# Default minimum protein length: 100 amino acids.
 
-if [ "$#" -ne 1 ]; then
-    echo "Usage: $0 <final_transcriptome.fasta>"
-    exit 1
-fi
+set -euo pipefail
 
-TRANSCRIPTOME="$1"
+PROJECT="/path/to/project"
 
-TransDecoder.LongOrfs \
-    -t "$TRANSCRIPTOME"
+F="$PROJECT/filtrado_fungico_transcriptomas_nuevos"
+OUT="$PROJECT/transdecoder"
+
+mkdir -p "$OUT"
+
+for E in GG RC; do
+    for G in Asc FA Gra; do
+
+        N="${E}_${G}"
+
+        mkdir -p "$OUT/$N/td"
+
+        TransDecoder.LongOrfs \
+            -t "$F/${N}_final.mrna" \
+            -O "$OUT/$N/td" \
+            > "$OUT/$N.log" 2>&1
+
+    done
+done
