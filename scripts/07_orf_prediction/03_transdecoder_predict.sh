@@ -1,20 +1,29 @@
 #!/usr/bin/env bash
 
-# Final coding-region prediction using TransDecoder v5.7.1
-# with DIAMOND BLASTp homology evidence.
-#
-# Usage:
-# ./03_transdecoder_predict.sh final_transcriptome.fasta blastp.outfmt6
+# Final ORF prediction using TransDecoder v5.7.1
+# with DIAMOND protein homology evidence.
 
-if [ "$#" -ne 2 ]; then
-    echo "Usage: $0 <final_transcriptome.fasta> <blastp.outfmt6>"
-    exit 1
-fi
+set -euo pipefail
 
-TRANSCRIPTOME="$1"
-BLASTP_RESULTS="$2"
+PROJECT="/path/to/project"
 
-TransDecoder.Predict \
-    -t "$TRANSCRIPTOME" \
-    --retain_blastp_hits "$BLASTP_RESULTS" \
-    --single_best_only
+F="$PROJECT/filtrado_fungico_transcriptomas_nuevos"
+OUT="$PROJECT/transdecoder"
+DIAMOND="$PROJECT/diamond"
+
+for E in GG RC; do
+    for G in Asc FA Gra; do
+
+        N="${E}_${G}"
+
+        cd "$OUT/$N"
+
+        TransDecoder.Predict \
+            -t "$F/${N}_final.mrna" \
+            -O "$OUT/$N/td" \
+            --retain_blastp_hits "$DIAMOND/$N.blastp.outfmt6" \
+            --single_best_only \
+            > "$OUT/$N.predict.log" 2>&1
+
+    done
+done
