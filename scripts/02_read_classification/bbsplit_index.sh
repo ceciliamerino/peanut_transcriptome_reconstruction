@@ -1,24 +1,25 @@
 #!/usr/bin/env bash
 
-# Builds the BBSplit reference database used for host-pathogen read classification.
-#
-# Reference genome assemblies are listed in:
-# ../../resources/README.md
-#
-# Edit the paths to the reference FASTA files before running.
+# Build the BBSplit reference database for host-pathogen read classification.
+# BBTools v39.01
+# Activate the appropriate software environment before running.
+# Edit the paths below to match your local installation.
 
-REF_FUHUASHENG="/path/to/Fuhuasheng_reference.fna"
-REF_SHITOUQI="/path/to/Shitouqi_reference.fna"
-REF_TIFRUNNER="/path/to/Tifrunner_reference.fna"
-REF_BAILEY="/path/to/BaileyII_reference.fna"
-# Chromosome-level Thecaphora frezzii genome (GCA_054907475.1)
-REF_TFREZZII="/path/to/GCA_054907475.1_genomic.fna"
+set -eo pipefail
 
-bbsplit.sh \
-  build=1 \
-  ref_fuhuasheng="$REF_FUHUASHENG" \
-  ref_shitouqi="$REF_SHITOUQI" \
-  ref_tifrunner="$REF_TIFRUNNER" \
-  ref_bailey="$REF_BAILEY" \
-  ref_tfrezzii="$REF_TFREZZII" \
-  -Xmx48g
+G="/path/to/genomes"
+OUT="/path/to/project/bbsplit_ref_tfrezzii_new"
+
+mkdir -p "$OUT"
+
+bbsplit.sh build=1 \
+  path="$OUT" \
+  ref_tifrunner="$G/arachis/arahy.Tifrunner.gnm2.J5K5.genome_main.fna.gz" \
+  ref_shitouqi="$G/arachis/arahy.Shitouqi.gnm1.L4VP.genome_main.fna.gz" \
+  ref_fuhuasheng="$G/arachis/arahy.Fuhuasheng.gnm1.XX5Y.genome_main.fna.gz" \
+  ref_bailey="$G/arachis/arahy.BaileyII.gnm1.1JTF.genome_main.fna.gz" \
+  ref_tfrezzii="$G/tfrezzii/GCA_054907475.1_ASM5490747v1_genomic.fna" \
+  threads=64 -Xmx170g
+
+echo "INDEX_OK $(date -Is)"
+du -sb "$OUT" | awk '{print "index_size_bytes", $1}'
