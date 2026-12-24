@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Add per-alignment query coverage to the CSV produced by script 03.
 
-Usage: python 05_calculate_query_coverage.py longest_orfs.pep diamond_output.csv diamond_with_qcov.csv
+Usage: python calculate_query_coverage.py longest_orfs.pep diamond_output.csv diamond_with_qcov.csv
 Uses the exact peptide FASTA submitted to DIAMOND; preserves all hit rows.
 Coverage is based on the inclusive query-coordinate span, not alignment length.
 """
