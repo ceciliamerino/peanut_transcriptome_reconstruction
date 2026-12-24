@@ -14,12 +14,19 @@ from tempfile import NamedTemporaryFile
 def read_lengths(path):
     lengths = {}
     name = None
-    n = 0
+    parts = []
+
     def save():
         if name is not None:
-            if name in lengths or n == 0:
-                raise ValueError(f'Duplicate identifier or empty FASTA sequence: {name}')
-            lengths[name] = n
+            seq = ''.join(parts)
+            if seq.endswith('*'):
+                seq = seq[:-1]
+            if name in lengths or not seq:
+                raise ValueError(
+                    f'Duplicate identifier or empty FASTA sequence: {name}'
+                )
+            lengths[name] = len(seq)
+
     with open(path, encoding='utf-8') as handle:
         for line in handle:
             line = line.strip()
@@ -31,12 +38,13 @@ def read_lengths(path):
                 if not fields:
                     raise ValueError('Empty FASTA identifier')
                 name = fields[0]
-                n = 0
+                parts = []
             else:
                 if name is None:
                     raise ValueError('Sequence before FASTA header')
-                n += len(''.join(line.split()))
-        save()
+                parts.append(''.join(line.split()))
+
+    save()
     if not lengths:
         raise ValueError('Empty query FASTA')
     return lengths
