@@ -11,7 +11,7 @@
 #   backlib     A3: back-mapping por biblioteca (2 M pares por biblioteca, de los
 #               bins de mani de BBSplit) y fraccion de alineamientos ambiguos.
 #   ambiguos    A3: fraccion ambigua del back-mapping por genotipo ya corrido.
-# Usage: bash 27_additional_assessments.sh {gmap|homeologos|backlib|ambiguos}
+# Usage: bash additional_assessments.sh {gmap|homeologos|backlib|ambiguos}
 set -eo pipefail
 PASO="${1:?falta el paso: gmap | homeologos | backlib | ambiguos}"
 S="${PROJECT:-/path/to/project}"
