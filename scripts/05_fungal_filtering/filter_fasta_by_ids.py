@@ -4,7 +4,7 @@
 # EvidentialGene-curated transcriptome FASTA files.
 #
 # Usage:
-# python3 03_filter_fasta_by_ids.py input.fasta ids.txt output.fasta
+# python3 filter_fasta_by_ids.py input.fasta ids.txt output.fasta
 
 import sys
 
