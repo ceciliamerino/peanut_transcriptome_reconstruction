@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Summarize final transcript and protein counts for the six peanut assemblies.
 
-Usage: python 07_protein_transcript_summary.py manifest.tsv summary.tsv
+Usage: python protein_transcript_summary.py manifest.tsv summary.tsv
 Manifest header (tab-separated): Genotype Strategy Transcriptome Predicted_proteins Unique_proteins
 Paths may be absolute or relative to the manifest. Genotype: Gra, FA, Asc; Strategy: RC, GG.
 All three FASTA files must come from the same final assembly. Plain or gzip FASTA supported.
