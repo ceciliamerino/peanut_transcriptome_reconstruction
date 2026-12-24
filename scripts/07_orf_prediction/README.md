@@ -31,10 +31,10 @@ The `--single_best_only` option was applied to retain a single best ORF per tran
 
 ## Scripts
 
-- `01_transdecoder_longorfs.sh`: identification of candidate long ORFs.
-- `diamond_makedb.sh`: construction of the DIAMOND nr database.
-- `02_diamond_blastp.sh`: protein homology searches.
-- `03_transdecoder_predict.sh`: final coding-sequence prediction.
+- `transdecoder_longorfs.sh`: identification of candidate long ORFs.
+- `diamond_makedb.sh`: construction of the DIAMOND reference database.
+- `diamond_blastp.sh`: protein homology searches.
+- `transdecoder_predict.sh`: final coding-sequence prediction.
 
 The scripts are adapted from the original analysis scripts using configurable file paths.
 
