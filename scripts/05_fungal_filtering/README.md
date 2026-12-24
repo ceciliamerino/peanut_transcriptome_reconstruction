@@ -24,5 +24,5 @@ The scripts provide a generalized implementation of the fungal filtering procedu
 
 - `subread_buildindex.sh` — builds the fungal reference genome index.
 - `subread_alignment.sh` — aligns curated transcriptomes against the fungal reference genome.
-- `02_extract_transcript_ids.py` — extracts unique mapped transcript identifiers and summarizes alignment quality.
-- `03_filter_fasta_by_ids.py` — removes sequences corresponding to the exclusion list.
+- `extract_transcript_ids.py` — extracts unique mapped transcript identifiers and summarizes alignment quality.
+- `filter_fasta_by_ids.py` — removes sequences corresponding to the exclusion list.
