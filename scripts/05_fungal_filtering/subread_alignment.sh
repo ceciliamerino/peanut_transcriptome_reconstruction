@@ -52,14 +52,14 @@ for G in Asc FA Gra; do
       --SAMoutput \
       -t 1 2>&1 | tail -3
 
-    python3 "$SCRIPT_DIR/02_extract_transcript_ids.py" \
+    python3 "$SCRIPT_DIR/extract_transcript_ids.py" \
       "$OUT/$N.sam" "$OUT/$N"
 
     gzip -f "$OUT/$N.sam"
 
   fi
 
-  python3 "$SCRIPT_DIR/03_filter_fasta_by_ids.py" \
+  python3 "$SCRIPT_DIR/filter_fasta_by_ids.py" \
     "$F" \
     "$OUT/$N.ids.txt" \
     "$OUT/${N}_final.mrna"
