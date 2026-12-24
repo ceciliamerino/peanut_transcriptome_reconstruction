@@ -7,7 +7,7 @@
 # tres controles nuevos: transcriptos unicos con prediccion de GeneMarkS-T,
 # desglose de los 148 transcriptos no tabulados de PlusPFP y cruce de los 501
 # no vegetales con la anotacion de Tifrunner y con DIAMOND.
-# Uso: bash 25_comparative_summaries.sh   (salidas en $S/revision_cecilia/)
+# Uso: bash comparative_summaries.sh   (salidas en $S/revision_cecilia/)
 set -eo pipefail
 S="${PROJECT:-/path/to/project}"
 DB_ROOT="${DB_ROOT:-/path/to/databases}"
