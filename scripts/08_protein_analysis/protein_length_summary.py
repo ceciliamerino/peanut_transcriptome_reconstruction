@@ -11,7 +11,7 @@ Statistics reported:
 - maximum protein length
 
 Usage:
-python 02_protein_length_summary.py \
+python protein_length_summary.py \
     unique_proteins.pep \
     Gra \
     BBSplit \
