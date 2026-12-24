@@ -4,7 +4,7 @@
 Convert DIAMOND BLASTp outfmt 6 output into a labeled CSV table.
 
 Usage:
-python 03_prepare_diamond_output.py \
+python prepare_diamond_output.py \
     blastp.outfmt6 \
     diamond_output.csv
 """
