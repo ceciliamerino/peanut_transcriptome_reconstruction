@@ -1,8 +1,14 @@
 # Read preprocessing
 
-This directory contains the scripts used during RNA-seq preprocessing.
+Raw paired-end RNA-seq reads were processed using
+BBTools v39.01 (Clumpify and Repair) and fastp v0.23.2.
 
-Raw paired-end reads were processed using Clumpify, fastp, and Repair from the BBTools suite. Clumpify and fastp were executed directly using their corresponding command-line tools. The script provided here was used to restore paired-end read correspondence with Repair after preprocessing.
+Clumpify was used to group sequence-similar reads,
+fastp to remove adapters and low-quality sequences,
+and Repair to restore paired-end read correspondence.
+
+Clumpify and fastp were executed directly using
+their respective command-line tools.
 
 ## Scripts
 
