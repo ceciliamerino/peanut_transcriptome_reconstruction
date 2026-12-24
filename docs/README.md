@@ -1,29 +1,23 @@
 # Workflow diagrams
 
-This directory contains schematic representations of the two transcriptome reconstruction workflows evaluated in this study.
+This directory contains schematic representations of the two peanut transcriptome reconstruction workflows used in the revised study. Each workflow was applied independently to Granoleico (Gra), FAVar-2 (FA), and Ascasubi (Asc).
 
-## Read-classification-based de novo reconstruction
+## Read-classification-based de novo reconstruction (RC)
 
-Files:
+- [PNG diagram](Pipeline_RC_based.png)
+- [Editable SVG diagram](Pipeline_RC_based.svg)
 
-- `Pipeline_RC_based.png`
-- `Pipeline_RC_based.svg`
+The workflow includes RNA-seq preprocessing, BBSplit classification against four selected peanut reference genomes and the chromosome-level *Thecaphora frezzii* genome (GCA_054907475.1), BBMap recovery of additional host reads with deduplication of recovered read-pair identifiers, Trinity and rnaSPAdes assembly, EvidentialGene curation, and residual fungal sequence filtering.
 
-The diagram summarizes RNA-seq preprocessing, host–pathogen read classification, *de novo* assembly with Trinity and rnaSPAdes, transcriptome curation, removal of residual fungal sequences, quality assessment, ORF prediction, and protein homology assessment.
+## Genome-guided reconstruction (GG)
 
-The workflow was applied independently to Granoleico, FAVar-2, and Ascasubi.
+- [PNG diagram](Pipeline_GG.png)
+- [Editable SVG diagram](Pipeline_GG.svg)
 
-## Genome-guided reconstruction
+The workflow includes RNA-seq preprocessing, read normalization per library, alignment to the TifRunner v2 peanut reference genome with GSNAP, BAM sorting and merging by genotype, Trinity genome-guided assembly, EvidentialGene curation, and residual fungal sequence filtering against the chromosome-level *T. frezzii* genome.
 
-Files:
+## Assessment of reconstructed transcriptomes
 
-- `Pipeline_GG.png`
-- `Pipeline_GG.svg`
+The diagrams summarize quality assessment, candidate ORF identification with TransDecoder.LongOrfs, protein homology searches against NCBI nr with DIAMOND, final ORF prediction with TransDecoder.Predict, and protein characterization.
 
-The diagram summarizes RNA-seq preprocessing, Trinity in silico read normalization, alignment to the combined *Arachis duranensis* and *Arachis ipaensis* reference using GSNAP, BAM processing and merging with SAMtools, genome-guided reconstruction with Trinity, transcriptome curation with EvidentialGene, removal of residual fungal sequences using Subread and custom Python filtering scripts, quality assessment, ORF prediction, and protein homology assessment.
-
-The workflow was applied independently to Granoleico, FAVar-2, and Ascasubi.
-
-## File formats
-
-PNG files are provided for direct visualization in GitHub, while SVG files provide editable vector versions of the workflow diagrams.
+Additional comparative analyses are documented in [scripts/09_comparative_assessment](../scripts/09_comparative_assessment/README.md). Reference genome information is provided in [resources](../resources/README.md).
