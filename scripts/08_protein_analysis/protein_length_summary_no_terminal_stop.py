@@ -2,7 +2,7 @@
 """Summarize unique protein lengths, excluding a single terminal stop symbol.
 
 Run from the directory containing the six genotype/strategy directories:
-  python 02_protein_length_summary_no_terminal_stop.py \
+  python protein_length_summary_no_terminal_stop.py \
     --manifest protein_manifest.tsv \
     --original protein_length_summary.tsv \
     --output protein_length_summary_no_terminal_stop.tsv
