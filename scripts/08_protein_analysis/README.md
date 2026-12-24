@@ -15,7 +15,7 @@ The following metrics were calculated independently for each genotype and recons
 
 Terminal stop codon symbols were excluded from protein length calculations. No additional protein length threshold was applied.
 
-Use `02_protein_length_summary.py` to generate the original, uncorrected summary required as input to `02_protein_length_summary_no_terminal_stop.py`. The latter generates the terminal-stop-corrected statistics reported in the revised manuscript.
+Use `protein_length_summary.py` to generate the original, uncorrected summary required as input to `protein_length_summary_no_terminal_stop.py`. The latter generates the terminal-stop-corrected statistics reported in the revised manuscript.
 
 Deduplication was performed exclusively for protein sequence characterization and did not modify the nucleotide transcriptomes.
 
@@ -31,7 +31,7 @@ The following metrics were evaluated:
 - Percentage identity.
 - Query coverage.
 
-Query coverage was calculated using inclusive query alignment coordinates, excluding the terminal stop codon symbol from the query length when present. The corrected calculation is implemented in `05_calculate_query_coverage.py`.
+Query coverage was calculated using inclusive query alignment coordinates, excluding the terminal stop codon symbol from the query length when present. The corrected calculation is implemented in `calculate_query_coverage.py`.
 
 Alignment distributions were summarized using medians and first and third quartiles.
 
