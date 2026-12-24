@@ -3,7 +3,7 @@
 # Remove duplicate predicted protein sequences using SeqKit v2.10.1.
 #
 # Usage:
-# ./01_seqkit_deduplicate.sh predicted_proteins.pep unique_proteins.pep
+# ./seqkit_deduplicate.sh predicted_proteins.pep unique_proteins.pep
 
 if [ "$#" -ne 2 ]; then
     echo "Usage: $0 <predicted_proteins.pep> <unique_proteins.pep>"
